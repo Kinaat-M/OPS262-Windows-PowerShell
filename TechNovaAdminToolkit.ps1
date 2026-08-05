@@ -33,8 +33,11 @@ function Show-ServiceMonitor
 
 function Show-FolderExplorer
 {
-function Find-FilesByExtension {
 
+}
+
+function Find-FilesByExtension
+{
     Write-Host ""
     Write-Host "===== FILE EXTENSION SEARCH ====="
 
@@ -63,13 +66,6 @@ function Find-FilesByExtension {
         Format-Table -AutoSize
 
     Write-Host "$($sortedFiles.Count) $extension files were found."
-}
-
-}
-
-function Find-FilesByExtension
-{
-
 }
 
 function Show-SystemSummary
