@@ -117,11 +117,131 @@ function Show-ProcessMonitor
 
 function Show-ServiceMonitor
 {
+Write-Host ""
+Write-Host "========================="
+Write-Host " Windows Service Monitor"
+Write-Host "========================="
+Write-Host "1. Display all services"
+Write-Host "2. Display running services"
+Write-Host "3. Display stopped services"
+Write-Host "4. Search for a service"
+Write-Host "========================="
+
+$serviceChoice = Read-Host "Select an option"
+
+if ($serviceChoice -eq "1") {
+
+Get-Service |
+Sort-Object Name |
+Select-Object Name, DisplayName, Status |
+Format-Table -AutoSize
+
+}
+
+elseif ($serviceChoice -eq "2") {
+
+Get-Service |
+Where-Object {$_.Status -eq "Running"} |
+Sort-Object Name |
+Select-Object Name, DisplayName, Status |
+Format-Table -Autosize
+
+}
+
+elseif ($serviceChoice -eq "3") {
+
+Get-Service |
+Where-Object {$_.Status -eq "Stopped"} |
+Sort-Object Name |
+Select-Object Name, DisplayName, Status |
+Format-Table -AutoSize
+
+}
+
+elseif ($serviceChoice -eq "4") {
+
+$searchService = Read-Host "Enter the service name or keyword"
+
+$results = Get-Service |
+Where-Object {
+$_.Name -like "*$searchService*" -or
+$_.Displayname -like "*$searchService*"
+} |
+Sort-Object Name |
+Select-Object Name, DisplayName, Status 
+
+
+if ($null -ne $results) {
+$results | Format-Table -AutoSize
+}
+else {
+
+Write-Host "No matching service was found."
+
+}
+
+
+}
+
+}
+
+Show-ServiceMonitor
 
 }
 
 function Show-FolderExplorer
 {
+    Write-Host ""
+    Write-Host "==========================================="
+    Write-Host "          FOLDER EXPLORER"
+    Write-Host "==========================================="
+
+    $folderPath = Read-Host "Enter a folder path"
+
+ if (Test-Path $folderPath) {
+
+    Get-ChildItem -Path $folderPath |
+Sort-Object Name |
+Select-Object `
+Name,
+@{
+    Name = "Item Type"
+    Expression = {
+        if ($_.PSIsContainer) {
+            "Folder"
+        }
+        else {
+            "File"
+        }
+    }
+},
+@{
+    Name = "File Size (KB)"
+    Expression = {
+        if ($_.PSIsContainer) {
+            "-"
+        }
+        else {
+            [math]::Round($_.Length / 1KB, 2)
+        }
+    }
+},
+LastWriteTime |
+Format-Table -AutoSize
+
+Write-Host ""
+Write-Host "Total Items Found: $((Get-ChildItem -Path $folderPath).Count)" -ForegroundColor Green
+
+}
+else {
+
+    Write-Host "The selected folder does not exist. Check the path and try again." -ForegroundColor Red
+
+}
+
+}
+
+Show-FolderExplorer
 
 }
 
