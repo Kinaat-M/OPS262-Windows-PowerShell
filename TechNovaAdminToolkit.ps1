@@ -18,7 +18,21 @@ $choice = Read-Host "Enter your menu option"
 
 function Show-SystemIdentity
 {
-
+   $computerName = $env:COMPUTERNAME
+   $currentUser = $env:USERNAME
+   $osInfo = Get-CimInstance Win32_OperatingSystem
+   $currentDate = Get-Date -Format "dd MMMM yyyy HH:mm:ss"
+   $bootTime = $osInfo.LastBootUpTime
+   Write-Host "============================================"
+   Write-Host "         SYSTEM IDENTITY"
+   Write-Host "============================================"
+   Write-Host "Computer Name    : $computerName"
+   Write-Host "Current User     : $currentUser"
+   Write-Host "Operating System : $($osInfo.Caption)"
+   Write-Host "Architecture     : $($osInfo.OSArchitecture)"
+   Write-Host "Current Date     : $currentDate"
+   Write-Host "Last Boot Time   : $bootTime"
+   Write-Host "============================================"
 }
 
 function Show-ProcessMonitor
@@ -70,7 +84,43 @@ function Find-FilesByExtension
 
 function Show-SystemSummary
 {
-
+   $computerName = $env:COMPUTERNAME
+   $currentUser = $env:USERNAME
+   $osInfo = Get-CimInstance Win32_OperatingSystem
+   $currentDate = Get-Date -Format "dd MMMM yyyy HH:mm:ss"
+   $allProcesses = Get-Process
+   $totalProcesses = $allProcesses.Count
+   $allServices = Get-Service
+   $totalServices = $allServices.Count
+   $runningServices = ($allServices | Where-Object { $_.Status -eq "Running" }).Count
+   $stoppedServices = ($allServices | Where-Object { $_.Status -eq "Stopped" }).Count
+   Write-Host "============================================"
+   Write-Host "SYSTEM SUMMARY"
+   Write-Host "============================================"
+   Write-Host ""
+   Write-Host "GENERAL INFORMATION"
+   Write-Host "-------------------"
+   Write-Host "Computer Name: $computerName"
+   Write-Host "Current User: $currentUser"
+   Write-Host "Operating System: $($osInfo.Caption)"
+   Write-Host "Current Date: $currentDate"
+   Write-Host ""
+   Write-Host "PROCESS SUMMARY"
+   Write-Host "---------------"
+   Write-Host "Total Processes: $totalProcesses"
+   Write-Host ""
+   Write-Host "SERVICE SUMMARY"
+   Write-Host "---------------"
+   Write-Host "Total Services: $totalServices"
+   Write-Host "Running Services: $runningServices"
+   Write-Host "Stopped Services: $stoppedServices"
+   Write-Host ""
+   Write-Host "FIRST 10 PROCESSES (A-Z)"
+   Write-Host "-------------------------"
+   $allProcesses | Sort-Object ProcessName | Select-Object -First 10 ProcessName, Id | Format-Table -AutoSize
+   Write-Host "FIRST 10 SERVICES (A-Z)"
+   Write-Host "-------------------------"
+   $allServices | Sort-Object DisplayName | Select-Object -First 10 Name, DisplayName, Status | Format-Table -AutoSize
 }
 
 switch ($choice)
